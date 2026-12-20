@@ -1,0 +1,114 @@
+{
+  "name": "BodyFit Gym Patna — Automated Google Review Engine (#4)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "sheetName": "Members",
+        "event": "rowUpdate"
+      },
+      "id": "node-sheets-trigger",
+      "name": "Google Sheets: Member Status = 30-Day Active",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "amount": 24,
+        "unit": "hours"
+      },
+      "id": "node-wait-24h",
+      "name": "Wait 24 Hours After Milestone",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.Status}}",
+              "operation": "equals",
+              "value2": "30-Day Active"
+            }
+          ]
+        }
+      },
+      "id": "node-filter-active",
+      "name": "Only Active Happy Members",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v20.0/={{$env.WHATSAPP_PHONE_NUMBER_ID}}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.WHATSAPP_ACCESS_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{$json.WhatsAppPhone}}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"Hi {{$json.Name}}! Congrats on completing your first month at BodyFit Gym (Bailey Rd, Patna)! 💪 Could you spare 20 seconds to share your honest feedback on our cleanliness, trainers, and classes? It helps more fitness seekers in Patna find us: https://maps.google.com/maps?ftid=0x39ed59c09253e357:0xf18dcd8e2a56da\"\n  }\n}"
+      },
+      "id": "node-send-wa-review",
+      "name": "WhatsApp: Send Google Review Link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [980, 240]
+    }
+  ],
+  "connections": {
+    "Google Sheets: Member Status = 30-Day Active": {
+      "main": [
+        [
+          {
+            "node": "Wait 24 Hours After Milestone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 24 Hours After Milestone": {
+      "main": [
+        [
+          {
+            "node": "Only Active Happy Members",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Active Happy Members": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp: Send Google Review Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Kolkata"
+  }
+}

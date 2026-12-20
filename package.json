@@ -1,0 +1,10 @@
+{
+  "name": "bodyfit-gym-patna",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SEO-optimized website and Upscale Decode automation stack for BodyFit Gym, Sheikhpura More, Bailey Rd, Patna",
+  "scripts": {
+    "test": "node tests/verify-site.js",
+    "serve": "powershell -ExecutionPolicy Bypass -File ./server.ps1"
+  }
+}

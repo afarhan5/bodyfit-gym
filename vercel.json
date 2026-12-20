@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": "bodyfit-gym-patna",
+  "cleanUrls": true,
+  "routes": [
+    {
+      "src": "^/$",
+      "dest": "/website/index.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/website/$1"
+    }
+  ]
+}
